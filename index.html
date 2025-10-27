@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Darts Manager</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="branding" aria-label="Darts Manager">
+      <span class="logo" aria-hidden="true">🎯</span>
+      <h1>Darts Manager</h1>
+    </div>
+    <div class="top-controls">
+      <label for="global-search" class="visually-hidden">Buscar en toda la app</label>
+      <input id="global-search" type="search" placeholder="Buscar en toda la app" autocomplete="off">
+      <button id="theme-toggle" type="button" aria-pressed="false" title="Cambiar tema (Claro/Oscuro)">Modo oscuro</button>
+      <button id="import-json" type="button" title="Importar datos desde JSON">Importar</button>
+      <button id="export-json" type="button" title="Exportar todos los datos a JSON">Exportar JSON</button>
+      <button id="export-csv" type="button" title="Exportar colecciones a CSV">Exportar CSV</button>
+      <button id="load-demo" type="button" title="Cargar datos de demostración">Datos demo</button>
+      <button id="reset-app" type="button" title="Restablecer la aplicación">Reset</button>
+      <input id="file-input" class="visually-hidden" type="file" accept="application/json">
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones principales">
+    <button class="tab active" role="tab" aria-selected="true" aria-controls="view-tasks" id="tab-tasks" accesskey="1">Tareas</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-inventory" id="tab-inventory" accesskey="2">Inventario</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-assemblies" id="tab-assemblies" accesskey="3">Ensamblajes</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-orders" id="tab-orders" accesskey="4">Ventas / Envíos</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-finance" id="tab-finance" accesskey="5">Gastos / Ingresos</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-reporting" id="tab-reporting" accesskey="6">Reportes</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-settings" id="tab-settings" accesskey="7">Ajustes</button>
+  </nav>
+
+  <main>
+    <section id="view-tasks" class="view active" role="tabpanel" aria-labelledby="tab-tasks">
+      <header class="view-header">
+        <h2>Tareas</h2>
+        <button type="button" class="primary" data-action="create-task">Nueva tarea</button>
+      </header>
+      <form class="filters" id="tasks-filters">
+        <div>
+          <label for="tasks-state-filter">Estado</label>
+          <select id="tasks-state-filter" name="estado">
+            <option value="">Todos</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="en progreso">En progreso</option>
+            <option value="completada">Completada</option>
+          </select>
+        </div>
+        <div>
+          <label for="tasks-priority-filter">Prioridad</label>
+          <select id="tasks-priority-filter" name="prioridad">
+            <option value="">Todas</option>
+            <option value="baja">Baja</option>
+            <option value="media">Media</option>
+            <option value="alta">Alta</option>
+          </select>
+        </div>
+        <div>
+          <label for="tasks-tag-filter">Tag</label>
+          <input id="tasks-tag-filter" name="tag" type="text" placeholder="Etiqueta">
+        </div>
+        <div>
+          <label for="tasks-sort-filter">Ordenar por</label>
+          <select id="tasks-sort-filter" name="orden">
+            <option value="fecha">Vencimiento</option>
+            <option value="prioridad">Prioridad</option>
+          </select>
+        </div>
+      </form>
+      <div class="table-wrapper" id="tasks-table"></div>
+      <div class="pagination" id="tasks-pagination"></div>
+    </section>
+
+    <section id="view-inventory" class="view" role="tabpanel" aria-labelledby="tab-inventory" hidden>
+      <header class="view-header">
+        <h2>Inventario de partes</h2>
+        <button type="button" class="primary" data-action="create-part">Añadir parte</button>
+      </header>
+      <form class="filters" id="parts-filters">
+        <div>
+          <label for="parts-type-filter">Tipo</label>
+          <select id="parts-type-filter" name="tipo">
+            <option value="">Todos</option>
+            <option value="barril">Barril</option>
+            <option value="caña">Caña</option>
+            <option value="punta">Punta</option>
+            <option value="ala">Ala</option>
+            <option value="accesorio">Accesorio</option>
+          </select>
+        </div>
+        <div>
+          <label for="parts-search-filter">Buscar</label>
+          <input id="parts-search-filter" name="search" type="search" placeholder="Marca, modelo...">
+        </div>
+      </form>
+      <div class="table-wrapper" id="parts-table"></div>
+      <div class="pagination" id="parts-pagination"></div>
+    </section>
+
+    <section id="view-assemblies" class="view" role="tabpanel" aria-labelledby="tab-assemblies" hidden>
+      <header class="view-header">
+        <h2>Ensamblajes</h2>
+        <button type="button" class="primary" data-action="create-assembly">Nuevo ensamblaje</button>
+      </header>
+      <div class="table-wrapper" id="assemblies-table"></div>
+      <div class="pagination" id="assemblies-pagination"></div>
+    </section>
+
+    <section id="view-orders" class="view" role="tabpanel" aria-labelledby="tab-orders" hidden>
+      <header class="view-header">
+        <h2>Ventas y envíos</h2>
+        <button type="button" class="primary" data-action="create-order">Nuevo pedido</button>
+      </header>
+      <form class="filters" id="orders-filters">
+        <div>
+          <label for="orders-status-filter">Estado</label>
+          <select id="orders-status-filter" name="estado">
+            <option value="">Todos</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="enviado">Enviado</option>
+            <option value="entregado">Entregado</option>
+            <option value="devuelto">Devuelto</option>
+          </select>
+        </div>
+        <div>
+          <label for="orders-search-filter">Buscar</label>
+          <input id="orders-search-filter" name="search" type="search" placeholder="Cliente, assembly...">
+        </div>
+      </form>
+      <div class="table-wrapper" id="orders-table"></div>
+      <div class="pagination" id="orders-pagination"></div>
+      <div class="orders-actions">
+        <button type="button" data-action="print-packing">Imprimir albarán</button>
+        <button type="button" data-action="generate-picking">Lista de picking</button>
+      </div>
+      <section class="print-area" id="print-area" aria-live="polite"></section>
+    </section>
+
+    <section id="view-finance" class="view" role="tabpanel" aria-labelledby="tab-finance" hidden>
+      <header class="view-header">
+        <h2>Gastos e ingresos</h2>
+        <div class="action-group">
+          <button type="button" data-action="create-expense">Nuevo gasto</button>
+          <button type="button" data-action="create-income">Nuevo ingreso</button>
+        </div>
+      </header>
+      <div class="finance-summary" id="finance-summary"></div>
+      <form class="filters" id="finance-filters">
+        <div>
+          <label for="finance-type-filter">Tipo</label>
+          <select id="finance-type-filter" name="tipo">
+            <option value="incomes">Ingresos</option>
+            <option value="expenses">Gastos</option>
+          </select>
+        </div>
+        <div>
+          <label for="finance-category-filter">Categoría</label>
+          <input id="finance-category-filter" name="categoria" type="search" placeholder="Categoría">
+        </div>
+        <div>
+          <label for="finance-from-filter">Desde</label>
+          <input id="finance-from-filter" name="desde" type="date">
+        </div>
+        <div>
+          <label for="finance-to-filter">Hasta</label>
+          <input id="finance-to-filter" name="hasta" type="date">
+        </div>
+      </form>
+      <div class="table-wrapper" id="finance-table"></div>
+      <div class="pagination" id="finance-pagination"></div>
+    </section>
+
+    <section id="view-reporting" class="view" role="tabpanel" aria-labelledby="tab-reporting" hidden>
+      <header class="view-header">
+        <h2>Reportes</h2>
+        <button type="button" data-action="export-reports-csv">Exportar reportes CSV</button>
+      </header>
+      <div class="report-grid">
+        <article class="kpi-card" aria-live="polite">
+          <h3>Valor stock (coste)</h3>
+          <p id="kpi-stock-value">-</p>
+        </article>
+        <article class="kpi-card" aria-live="polite">
+          <h3>Margen medio</h3>
+          <p id="kpi-average-margin">-</p>
+        </article>
+        <article class="kpi-card" aria-live="polite">
+          <h3>Pedidos por estado</h3>
+          <ul id="kpi-orders-status"></ul>
+        </article>
+        <article class="kpi-card" aria-live="polite">
+          <h3>Balance neto</h3>
+          <p id="kpi-net-profit">-</p>
+        </article>
+      </div>
+      <div class="charts">
+        <canvas id="chart-income-expense" width="480" height="240" aria-label="Ingresos y gastos mensuales" role="img"></canvas>
+        <canvas id="chart-top-parts" width="480" height="240" aria-label="Partes con mayor rotación" role="img"></canvas>
+      </div>
+      <div class="report-tables">
+        <div>
+          <h3>Top partes</h3>
+          <div class="table-wrapper" id="report-top-parts"></div>
+        </div>
+        <div>
+          <h3>Ensamblajes más vendidos</h3>
+          <div class="table-wrapper" id="report-top-assemblies"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <header class="view-header">
+        <h2>Ajustes</h2>
+      </header>
+      <form id="settings-form" class="settings-form">
+        <div class="field">
+          <label for="settings-currency">Moneda</label>
+          <input id="settings-currency" name="moneda" maxlength="3" required>
+        </div>
+        <div class="field">
+          <label for="settings-pricing-rule">Regla PVP <span>(usa la variable <code>coste</code>)</span></label>
+          <input id="settings-pricing-rule" name="regla_pvp" required>
+        </div>
+        <div class="field">
+          <label for="settings-stock-threshold">Umbral stock bajo</label>
+          <input id="settings-stock-threshold" name="umbral_bajo_stock" type="number" min="0" required>
+        </div>
+        <div class="settings-actions">
+          <button type="submit" class="primary">Guardar ajustes</button>
+          <button type="button" data-action="load-demo">Cargar datos demo</button>
+          <button type="button" data-action="export-json">Exportar JSON</button>
+          <button type="button" data-action="export-csv">Exportar CSV</button>
+          <button type="button" data-action="reset-app" class="danger">Restablecer aplicación</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div id="modal-root" class="modal-root" aria-live="polite"></div>
+  <div id="toast-container" class="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+  <template id="modal-template">
+    <div class="modal-backdrop" role="presentation">
+      <div class="modal" role="dialog" aria-modal="true">
+        <header class="modal-header">
+          <h2 class="modal-title"></h2>
+          <button type="button" class="modal-close" aria-label="Cerrar">×</button>
+        </header>
+        <form class="modal-body"></form>
+      </div>
+    </div>
+  </template>
+
+  <script defer src="app.js"></script>
+</body>
+</html>
