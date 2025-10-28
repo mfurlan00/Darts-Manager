@@ -1,4 +1,4 @@
-/* Darts Manager - Aplicación local para gestión de dardos */
+﻿/* Darts Manager - Aplicación local para gestión de dardos */
 
 (() => {
   'use strict';
@@ -158,6 +158,7 @@
         modelo: 'Carrera Azzurri',
         tamano_o_peso: '23g',
         stock: 10,
+        estado: 'nuevo',
         precio_compra: 28.5,
         precio_venta_sugerido: 45,
         url_compra: 'https://ejemplo.com/target-carrera',
@@ -172,6 +173,7 @@
         modelo: 'Phase 5',
         tamano_o_peso: '21g',
         stock: 8,
+        estado: 'nuevo',
         precio_compra: 32,
         precio_venta_sugerido: 48,
         url_compra: 'https://ejemplo.com/unicorn-phase5',
@@ -186,6 +188,7 @@
         modelo: 'Supergrip Medium',
         tamano_o_peso: '47mm',
         stock: 24,
+        estado: 'nuevo',
         precio_compra: 2.6,
         precio_venta_sugerido: 4.9,
         url_compra: 'https://ejemplo.com/harrows-supergrip',
@@ -200,6 +203,7 @@
         modelo: 'Pro Grip Short',
         tamano_o_peso: '36mm',
         stock: 18,
+        estado: 'nuevo',
         precio_compra: 2.4,
         precio_venta_sugerido: 4.5,
         url_compra: 'https://ejemplo.com/target-progrip',
@@ -214,6 +218,7 @@
         modelo: 'Pixel Steel',
         tamano_o_peso: '26mm',
         stock: 60,
+        estado: 'nuevo',
         precio_compra: 0.5,
         precio_venta_sugerido: 1,
         url_compra: 'https://ejemplo.com/pixel-steel',
@@ -228,6 +233,7 @@
         modelo: 'Conversion Soft',
         tamano_o_peso: '25mm',
         stock: 55,
+        estado: 'nuevo',
         precio_compra: 0.55,
         precio_venta_sugerido: 1.1,
         url_compra: 'https://ejemplo.com/harrows-soft',
@@ -242,6 +248,7 @@
         modelo: 'Prism Alpha',
         tamano_o_peso: 'Standard',
         stock: 40,
+        estado: 'nuevo',
         precio_compra: 1.2,
         precio_venta_sugerido: 2.8,
         url_compra: 'https://ejemplo.com/winmau-prism',
@@ -256,6 +263,7 @@
         modelo: 'Shape Blue',
         tamano_o_peso: 'Shape',
         stock: 36,
+        estado: 'nuevo',
         precio_compra: 1.5,
         precio_venta_sugerido: 3.2,
         url_compra: 'https://ejemplo.com/lstyle-blue',
@@ -270,6 +278,7 @@
         modelo: 'Blaze Estuche',
         tamano_o_peso: 'Doble',
         stock: 12,
+        estado: 'nuevo',
         precio_compra: 12.9,
         precio_venta_sugerido: 19.9,
         url_compra: 'https://ejemplo.com/harrows-blaze',
@@ -605,6 +614,10 @@
       if (!target.meta.counters) {
         target.meta.counters = {};
       }
+      target.parts.forEach(part => {
+        if (!part || typeof part !== 'object') return;
+        part.estado = part.estado === 'usado' ? 'usado' : 'nuevo';
+      });
       ensureCounters(target);
     }
 
@@ -812,6 +825,7 @@
       if (precioCompra < 0) throw new Error('El precio de compra no puede ser negativo.');
       const precioVenta = Utils.toNumber(payload.precio_venta_sugerido, 0);
       if (precioVenta < 0) throw new Error('El PVP sugerido no puede ser negativo.');
+      const estado = payload.estado === 'usado' ? 'usado' : 'nuevo';
       Store.mutate(state => {
         if (payload.id) {
           const part = state.parts.find(item => item.id === payload.id);
@@ -822,6 +836,7 @@
             modelo: payload.modelo,
             tamano_o_peso: payload.tamano_o_peso || '',
             stock,
+            estado,
             precio_compra: precioCompra,
             precio_venta_sugerido: precioVenta,
             url_compra: payload.url_compra || '',
@@ -837,6 +852,7 @@
             modelo: payload.modelo,
             tamano_o_peso: payload.tamano_o_peso || '',
             stock,
+            estado,
             precio_compra: precioCompra,
             precio_venta_sugerido: precioVenta,
             url_compra: payload.url_compra || '',
@@ -1482,7 +1498,7 @@
       },
       filters: {
         tasks: { estado: '', prioridad: '', tag: '', orden: 'fecha' },
-        parts: { tipo: '', search: '' },
+        parts: { tipo: '', estado: '', search: '' },
         orders: { estado: '', search: '' },
         finance: { tipo: 'incomes', categoria: '', desde: '', hasta: '' }
       },
@@ -1662,15 +1678,18 @@
       if (filters.tipo) {
         list = list.filter(part => part.tipo === filters.tipo);
       }
+      if (filters.estado) {
+        list = list.filter(part => part.estado === filters.estado);
+      }
       if (filters.search) {
         list = list.filter(part => {
-          const text = `${part.marca} ${part.modelo} ${part.notas}`;
+          const text = `${part.marca} ${part.modelo} ${part.notas} ${part.estado}`;
           return Utils.stringIncludes(text, filters.search);
         });
       }
       if (uiState.globalSearch) {
         list = list.filter(part => {
-          const text = `${part.marca} ${part.modelo} ${part.notas} ${part.tipo}`;
+          const text = `${part.marca} ${part.modelo} ${part.notas} ${part.tipo} ${part.estado}`;
           return Utils.stringIncludes(text, uiState.globalSearch);
         });
       }
@@ -1694,6 +1713,7 @@
       } else {
         const rows = items
           .map(part => {
+            const estadoTexto = part.estado === 'usado' ? 'Usado' : 'Nuevo';
             const benefit = Logic.round(part.precio_venta_sugerido - part.precio_compra);
             const lowStock = part.stock <= state.settings.umbral_bajo_stock;
             return `
@@ -1702,7 +1722,8 @@
                 <td>${Utils.capitalise(part.tipo)}</td>
                 <td>${part.marca}</td>
                 <td>${part.modelo}</td>
-                <td>${part.tamano_o_peso || '—'}</td>
+                <td>${estadoTexto}</td>
+                <td>${part.tamano_o_peso || '-'}</td>
                 <td class="${lowStock ? 'stock-low' : ''}">${part.stock}</td>
                 <td>${Utils.formatCurrency(part.precio_compra, state.settings.moneda)}</td>
                 <td>${Utils.formatCurrency(part.precio_venta_sugerido, state.settings.moneda)}</td>
@@ -1729,6 +1750,7 @@
                 <th><button type="button" class="sort-trigger" data-view="parts" data-key="tipo">Tipo</button></th>
                 <th><button type="button" class="sort-trigger" data-view="parts" data-key="marca">Marca</button></th>
                 <th>Modelo</th>
+                <th>Estado</th>
                 <th>Tamaño/Peso</th>
                 <th><button type="button" class="sort-trigger" data-view="parts" data-key="stock">Stock</button></th>
                 <th><button type="button" class="sort-trigger" data-view="parts" data-key="precio_compra">Precio compra</button></th>
@@ -2245,6 +2267,13 @@
             <div>
               <label for="part-stock">Stock</label>
               <input id="part-stock" name="stock" type="number" min="0" required value="${part?.stock ?? 0}">
+            </div>
+            <div>
+              <label for="part-condition">Estado</label>
+              <select id="part-condition" name="estado" required>
+                <option value="nuevo" ${part?.estado === 'usado' ? '' : 'selected'}>Nuevo</option>
+                <option value="usado" ${part?.estado === 'usado' ? 'selected' : ''}>Usado</option>
+              </select>
             </div>
             <div>
               <label for="part-cost">Precio compra</label>
@@ -2913,6 +2942,7 @@
       });
       handleFilters(elements.partsFilters, formData => {
         uiState.filters.parts.tipo = formData.get('tipo') || '';
+        uiState.filters.parts.estado = formData.get('estado') || '';
         uiState.filters.parts.search = formData.get('search') || '';
         renderAll(uiState.currentState);
       });
@@ -2973,3 +3003,4 @@
 
   document.addEventListener('DOMContentLoaded', App.init);
 })();
+
